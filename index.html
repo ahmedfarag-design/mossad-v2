@@ -187,9 +187,32 @@ button{font-family:inherit}
       city: 'كوم حمادة',
       street: 'شارع التحرير، بجوار التوحيد والنور القديم، أمام معرض العلا للسيارات',
       phone: '01014438505',
-      whatsapp: '201014438505'
+      whatsapp: '201014438505',
+      logo: '',
+      receiptNote: '',
+      deliveryFee: 0
     }
   };
+  var SHOP = CFG.shop;
+  var SETTINGS = null;
+  function loadSettings() {
+    return fetch(CFG.api + '/rest/v1/v2_settings?select=*', { headers: { apikey: CFG.anon }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) {
+        var s = rows && rows[0];
+        if (!s) return null;
+        SETTINGS = s;
+        if (s.shop_name) SHOP.name = s.shop_name;
+        if (s.whatsapp) SHOP.whatsapp = String(s.whatsapp).replace(/\D/g, '');
+        if (s.phone) SHOP.phone = s.phone;
+        if (s.address) SHOP.street = s.address;
+        if (s.city) SHOP.city = s.city;
+        SHOP.logo = s.logo_url || '';
+        SHOP.receiptNote = s.receipt_note || '';
+        SHOP.deliveryFee = Number(s.delivery_fee || 0);
+        return s;
+      }).catch(function () { return null; });
+  }
 
   var PHOTO = {
     halva: ['halva-s-H5MP2JJM.webp', 'halva-l-2GKEJCPP.webp'],
@@ -373,7 +396,9 @@ button{font-family:inherit}
       if (p.price == null) quote++;
       else sub += Number(p.price) * Number(i.qty);
     });
-    return { sub: sub, quote: quote, count: count, missing: missing, priced: c.items.length - quote - missing };
+    var fee = 0;
+    if (c.items.length && (readDraft().mode || 'delivery') === 'delivery') fee = Number(SHOP.deliveryFee || 0);
+    return { sub: sub, quote: quote, count: count, missing: missing, priced: c.items.length - quote - missing, fee: fee, total: sub + fee };
   }
 
   /* ---------------- chrome: masthead / tabbar / cartbar ---------------- */
@@ -526,7 +551,7 @@ button{font-family:inherit}
     }).join('');
     var totalRow = t.quote > 0 || t.priced === 0
       ? '<div class="row total"><span>الإجمالي</span><span>يتأكد من المحل</span></div>'
-      : '<div class="row total"><span>الإجمالي</span><span>' + money(t.sub) + '</span></div>';
+      : '<div class="row total"><span>الإجمالي</span><span>' + money(t.total) + '</span></div>';
     var hint = t.quote > 0
       ? '<div class="hint">' + (t.quote === 1 ? 'صنف واحد' : num(t.quote) + ' أصناف') + ' سعرها بيتأكد من المحل، فالإجمالي النهائي بيوصلك قبل التنفيذ.</div>'
       : '';
@@ -535,6 +560,7 @@ button{font-family:inherit}
       '<div class="pad"><div class="summary">' +
         '<div class="row"><span>عدد القطع</span><span>' + num(t.count) + '</span></div>' +
         (t.priced > 0 && t.quote > 0 ? '<div class="row"><span>المعروف</span><span>' + money(t.sub) + '</span></div>' : '') +
+        (t.fee > 0 ? '<div class="row"><span>التوصيل</span><span>' + money(t.fee) + '</span></div>' : '') +
         totalRow + hint +
       '</div>' +
       '<div class="mt"><a class="btn btn-gold btn-block" href="#/checkout">كمّل الطلب</a></div>' +
@@ -575,7 +601,7 @@ button{font-family:inherit}
     }).join('');
     var totalRow = t.quote > 0 || t.priced === 0
       ? '<div class="row total"><span>الإجمالي</span><span>يتأكد من المحل</span></div>'
-      : '<div class="row total"><span>الإجمالي</span><span>' + money(t.sub) + '</span></div>';
+      : '<div class="row total"><span>الإجمالي</span><span>' + money(t.total) + '</span></div>';
     return (pending ? '<div class="pad"><div class="alert warn"><b>في طلب لسه ما اتأكدش</b>' +
         'طلب سابق مش اتسجل عند المحل. بياناته محفوظة، وتقدر تحاول تبعته تاني من غير ما يتكرر.' +
         '<div class="mt"><button class="btn btn-dark" data-action="retry-pending">حاول تبعته تاني</button></div></div></div>' : '') +
@@ -604,6 +630,7 @@ button{font-family:inherit}
           '<textarea id="f-notes" name="notes" placeholder="أي تفاصيل تحب المحل يعرفها">' + esc(d.notes || '') + '</textarea></div>' +
         '<div class="summary">' +
           '<div class="row"><span>عدد القطع</span><span>' + num(t.count) + '</span></div>' +
+          (t.fee > 0 ? '<div class="row"><span>التوصيل</span><span>' + money(t.fee) + '</span></div>' : '') +
           totalRow +
           (t.quote > 0 ? '<div class="hint">في ' + num(t.quote) + ' صنف سعره بيتأكد من المحل.</div>' : '') +
         '</div>' +
@@ -616,18 +643,26 @@ button{font-family:inherit}
   function screenOrder(number) {
     masthead('تم استلام طلبك', false);
     var last = readJSON(K_LAST, {}) || {};
-    var wa = 'https://wa.me/' + CFG.shop.whatsapp + '?text=' + encodeURIComponent('السلام عليكم، بخصوص طلب رقم ' + number);
-    return '<div class="section center" style="padding-top:34px">' +
+    var has = !!receiptOrder(number);
+    var wa = 'https://wa.me/' + (SHOP.whatsapp || '') + '?text=' + encodeURIComponent('السلام عليكم، بخصوص طلب رقم ' + number);
+    if (!has) ensureReceipt(number).then(function (o) { if (o && CURRENT.indexOf('/order/') === 0) paint(); });
+    var receiptBtns = has
+      ? '<button class="btn btn-gold btn-block" data-action="pdf-download">تحميل الإيصال PDF</button>' +
+        '<div class="mt"><button class="btn btn-dark btn-block" data-action="pdf-share">مشاركة الإيصال عبر واتساب</button></div>'
+      : '<div class="hint" style="text-align:center;color:var(--ink-3);font-size:11.5px">بيتجهز الإيصال… لو ما ظهرش، هاته من صفحة التتبع برقم الطلب والتليفون.</div>';
+    return '<div class="section center" style="padding-top:30px">' +
       '<div class="okmark">✓</div>' +
       '<p style="margin:0;font-size:12.5px;color:var(--ink-3)">رقم الطلب</p>' +
       '<h2 class="bignum">' + esc(number) + '</h2>' +
       '<div class="mt"><span class="pill new">' + STATUS.new + '</span></div>' +
-      '<p style="font-size:13px;line-height:1.9;color:var(--ink-2);margin-top:16px">الطلب اتسجل عند المحل.<br>المحل هيتواصل معاك على ' +
+      '<p style="font-size:13px;line-height:1.9;color:var(--ink-2);margin-top:14px">تم استلام طلبك بنجاح.<br>المحل هيتواصل معاك على ' +
         esc(last.phone || 'رقمك') + ' لتأكيد التفاصيل والسعر النهائي.</p>' +
+      '<div class="mt">' + receiptBtns + '</div>' +
+      '<div id="pdf-msg"></div>' +
       '<div class="mt"><a class="btn btn-ghost btn-block" href="#/track?n=' + encodeURIComponent(number) + '">تابع حالة الطلب</a></div>' +
-      '<div class="mt"><a class="btn btn-dark btn-block" href="' + wa + '" target="_blank" rel="noopener">كلّم المحل على واتساب</a></div>' +
+      '<div class="mt"><a class="btn btn-ghost btn-block" href="' + wa + '" target="_blank" rel="noopener">كلّم المحل على واتساب</a></div>' +
       '<div class="mt"><a class="btn btn-ghost btn-block" href="#/menu">اطلب حاجة تانية</a></div>' +
-      '<div class="foot" style="padding-top:22px"><div class="sep"></div>احتفظ برقم الطلب ده، هتحتاجه للمتابعة.</div>' +
+      '<div class="foot" style="padding-top:20px"><div class="sep"></div>احتفظ برقم الطلب ده، هتحتاجه للمتابعة.</div>' +
       '</div>';
   }
 
@@ -763,11 +798,11 @@ button{font-family:inherit}
     setBusy(btn, true, 'بيتبعت…');
     clearError();
     rpc('v2_place_order', { p: payload }).then(function (res) {
-      if (!res || !res.ok) throw new Error('bad_response');
-      writeJSON(K_LAST, { number: res.number, phone: payload.phone });
+      if (!res || !res.ok || !res.order) throw new Error('bad_response');
+      saveReceipt(res.order, payload.phone);
       drop(K_PENDING); drop(K_DRAFT);
       writeCart({ items: [], occasion: '', idem: null });
-      location.hash = '#/order/' + encodeURIComponent(res.number);
+      location.hash = '#/order/' + encodeURIComponent(res.order.number);
     }).catch(function (err) {
       writePending({ payload: payload, at: Date.now() });
       showError(err);
@@ -801,11 +836,11 @@ button{font-family:inherit}
     var host = document.querySelector('[data-action="retry-pending"]');
     if (host) { host.disabled = true; host.innerHTML = '<span class="spin"></span> بيتبعت…'; }
     rpc('v2_place_order', { p: p.payload }).then(function (res) {
-      if (!res || !res.ok) throw new Error('bad');
-      writeJSON(K_LAST, { number: res.number, phone: p.payload.phone });
+      if (!res || !res.ok || !res.order) throw new Error('bad');
+      saveReceipt(res.order, p.payload.phone);
       drop(K_PENDING); drop(K_DRAFT);
       writeCart({ items: [], occasion: '', idem: null });
-      location.hash = '#/order/' + encodeURIComponent(res.number);
+      location.hash = '#/order/' + encodeURIComponent(res.order.number);
     }).catch(function () {
       if (host) { host.disabled = false; host.textContent = 'حاول تبعته تاني'; }
       var box = document.querySelector('#co-error');
@@ -837,8 +872,10 @@ button{font-family:inherit}
             'اتأكد من رقم الطلب ومن نفس رقم التليفون اللي طلبت بيه.</div>';
           return;
         }
-        writeJSON(K_LAST, { number: r.number, phone: ph });
-        res.innerHTML = trackHTML(r);
+        var o = r.order || r;
+        writeJSON(K_LAST, { number: o.number, phone: ph });
+        writeJSON(K_RECEIPT, o);
+        res.innerHTML = trackHTML(o);
       }).catch(function () {
         btn.disabled = false; btn.textContent = 'اعرف حالة الطلب';
         res.innerHTML = '<div class="alert error"><b>مش قادر أوصل للسيرفر</b>جرّب تاني بعد شوية.</div>';
@@ -862,6 +899,8 @@ button{font-family:inherit}
       '<div class="row"><span>عدد القطع</span><span>' + num(r.items_count) + '</span></div>' +
       '<div class="row total"><span>الإجمالي</span><span>' + esc(total) + '</span></div>' +
       '</div>' +
+      '<div class="mt"><button class="btn btn-gold btn-block" data-action="pdf-download">تحميل الإيصال PDF</button></div>' +
+      '<div id="pdf-msg"></div>' +
       '<div class="summary mt"><div class="row" style="font-weight:600;color:var(--ink)">مسار الطلب</div>' +
       '<ul class="timeline">' + ev + '</ul></div>';
   }
@@ -912,20 +951,337 @@ button{font-family:inherit}
   });
 
   /* ---------------- boot ---------------- */
-  loadProducts().then(function () { paint(); }).catch(function () { paint(); });
+  loadSettings().then(function () { return loadProducts(); }).catch(function () {}).then(function () { paint(); });
   paint();
   // silent retry of a pending order when the page opens online
   var pend = readPending();
   if (pend && navigator.onLine && (Date.now() - (pend.at || 0)) > 4000) {
     rpc('v2_place_order', { p: pend.payload }).then(function (res) {
-      if (res && res.ok) {
-        writeJSON(K_LAST, { number: res.number, phone: pend.payload.phone });
+      if (res && res.ok && res.order) {
+        saveReceipt(res.order, pend.payload.phone);
         drop(K_PENDING); drop(K_DRAFT);
         writeCart({ items: [], occasion: '', idem: null });
-        if (CURRENT !== '/checkout') location.hash = '#/order/' + encodeURIComponent(res.number);
+        if (CURRENT !== '/checkout') location.hash = '#/order/' + encodeURIComponent(res.order.number);
       }
     }).catch(function () {});
   }
+
+  /* ---------------- receipt: canvas -> PDF ----------------
+     Arabic shaping is done by the browser's own text engine on a canvas,
+     then the canvas becomes a JPEG inside a one-page PDF. No font shaping
+     library, no disconnected letters. */
+  var K_RECEIPT = 'mossad.v2.receipt';
+
+  function saveReceipt(order, phone) {
+    writeJSON(K_LAST, { number: order.number, phone: phone });
+    writeJSON(K_RECEIPT, order);
+  }
+  function receiptOrder(number) {
+    var o = readJSON(K_RECEIPT, null);
+    if (o && o.items && (!number || o.number === number)) return o;
+    return null;
+  }
+  function ensureReceipt(number) {
+    var o = receiptOrder(number);
+    if (o) return Promise.resolve(o);
+    var last = readJSON(K_LAST, {}) || {};
+    if (!last.phone || last.number !== number) return Promise.resolve(null);
+    return rpc('v2_track_order', { p_number: number, p_phone: last.phone })
+      .then(function (r) {
+        if (r && r.ok && r.order) { writeJSON(K_RECEIPT, r.order); return r.order; }
+        return null;
+      }).catch(function () { return null; });
+  }
+
+  function arNum(n) { return Number(n || 0).toLocaleString('ar-EG', { maximumFractionDigits: 2 }); }
+  function rcDate(iso) {
+    var d = new Date(iso);
+    var days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    var months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? 'ص' : 'م', hh = h % 12 === 0 ? 12 : h % 12;
+    return days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() +
+      ' · ' + hh + ':' + (m < 10 ? '0' : '') + m + ' ' + ap;
+  }
+  function cut(s, n) {
+    s = String(s == null ? '' : s);
+    return s.length > n ? s.slice(0, n - 1) + '…' : s;
+  }
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function loadFonts() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([
+      document.fonts.load('700 62px Amiri'),
+      document.fonts.load('400 24px "IBM Plex Sans Arabic"'),
+      document.fonts.load('600 24px "IBM Plex Sans Arabic"'),
+      document.fonts.load('500 24px "IBM Plex Sans Arabic"')
+    ]).catch(function () {});
+  }
+
+  function drawReceipt(order) {
+    var W = 1240, H = 1754, M = 84;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var x = cv.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+    x.direction = 'rtl';
+    x.textBaseline = 'alphabetic';
+
+    x.fillStyle = '#0f1d18'; x.fillRect(0, 0, W, 240);
+    x.fillStyle = '#c1974f'; x.fillRect(0, 236, W, 4);
+    x.textAlign = 'right'; x.fillStyle = '#faf5eb';
+    x.font = '700 62px Amiri, serif';
+    x.fillText(SHOP.name, W - M, 116);
+    x.font = '500 23px "IBM Plex Sans Arabic", sans-serif';
+    x.fillStyle = 'rgba(226,192,138,.95)';
+    x.fillText(SHOP.latin + ' · ' + SHOP.since, W - M, 158);
+    x.fillStyle = 'rgba(250,245,235,.82)';
+    x.font = '400 23px "IBM Plex Sans Arabic", sans-serif';
+    x.fillText(cut(SHOP.city + ' · ' + SHOP.phone, 46), W - M, 202);
+    x.textAlign = 'left'; x.fillStyle = '#e2c08a';
+    x.font = '600 25px "IBM Plex Sans Arabic", sans-serif';
+    x.fillText('إيصال طلب', M, 108);
+    x.fillStyle = 'rgba(250,245,235,.7)';
+    x.font = '400 21px "IBM Plex Sans Arabic", sans-serif';
+    x.fillText('MOSSAD · RECEIPT', M, 144);
+
+    var y = 288;
+    x.strokeStyle = '#d8cdbc'; x.lineWidth = 2;
+    roundRect(x, M, y, W - M * 2, 152, 18); x.stroke();
+    x.textAlign = 'center';
+    x.fillStyle = '#7d8b83'; x.font = '500 23px "IBM Plex Sans Arabic", sans-serif';
+    x.fillText('رقم الطلب', W / 2, y + 46);
+    x.fillStyle = '#16241e'; x.font = '700 64px Amiri, serif';
+    x.fillText(order.number, W / 2, y + 120);
+
+    y += 152 + 48;
+    var rows = [
+      ['التاريخ', rcDate(order.created_at)],
+      ['العميل', order.customer_name],
+      ['التليفون', order.phone],
+      ['الاستلام', order.mode === 'pickup' ? 'استلام من المحل' : 'توصيل']
+    ];
+    if (order.address) rows.push(['العنوان', order.address]);
+    if (order.wanted_day) rows.push(['اليوم المطلوب', order.wanted_day]);
+    if (order.wanted_slot) rows.push(['الميعاد', order.wanted_slot]);
+    if (order.occasion) rows.push(['المناسبة', order.occasion]);
+    rows.forEach(function (r) {
+      x.textAlign = 'right'; x.fillStyle = '#7d8b83'; x.font = '400 23px "IBM Plex Sans Arabic", sans-serif';
+      x.fillText(r[0], W - M, y);
+      x.textAlign = 'left'; x.fillStyle = '#16241e'; x.font = '500 24px "IBM Plex Sans Arabic", sans-serif';
+      x.fillText(cut(r[1], 54), M, y);
+      y += 42;
+    });
+
+    var items = order.items || [];
+    y += 16;
+    var colName = W - M, colQty = 620, colPrice = 400, colTotal = M;
+    x.fillStyle = '#f1e8d8'; x.fillRect(M, y - 30, W - M * 2, 56);
+    x.fillStyle = '#45564d'; x.font = '600 21px "IBM Plex Sans Arabic", sans-serif';
+    x.textAlign = 'right';
+    x.fillText('الصنف', colName - 14, y + 8);
+    x.fillText('الكمية', colQty, y + 8);
+    x.fillText('السعر', colPrice, y + 8);
+    x.textAlign = 'left'; x.fillText('الإجمالي', colTotal + 14, y + 8);
+    y += 64;
+
+    var rowsBudget = Math.max(120, (H - 170) - y - 330);
+    var rowH = Math.min(46, Math.max(26, Math.floor(rowsBudget / Math.max(1, items.length))));
+    var fsz = rowH >= 40 ? 23 : (rowH >= 32 ? 21 : 19);
+    items.forEach(function (it) {
+      x.textAlign = 'right'; x.fillStyle = '#16241e';
+      x.font = '500 ' + fsz + 'px "IBM Plex Sans Arabic", sans-serif';
+      x.fillText(cut(it.name_ar, 24), colName - 14, y);
+      x.font = '400 ' + fsz + 'px "IBM Plex Sans Arabic", sans-serif';
+      x.fillText(arNum(it.qty) + ' ' + cut(it.unit_ar, 10), colQty, y);
+      x.fillStyle = '#45564d';
+      x.fillText(it.unit_price == null ? 'عند الطلب' : money(it.unit_price), colPrice, y);
+      x.textAlign = 'left'; x.fillStyle = '#16241e';
+      x.fillText(it.line_total == null ? '—' : money(it.line_total), colTotal + 14, y);
+      y += rowH;
+      x.strokeStyle = '#eee5d5'; x.lineWidth = 1;
+      x.beginPath(); x.moveTo(M, y - Math.round(rowH * 0.32)); x.lineTo(W - M, y - Math.round(rowH * 0.32)); x.stroke();
+    });
+
+    y += 14;
+    function tot(label, val, bold) {
+      x.textAlign = 'right'; x.fillStyle = bold ? '#16241e' : '#45564d';
+      x.font = (bold ? '700 27px' : '400 23px') + ' "IBM Plex Sans Arabic", sans-serif';
+      x.fillText(label, W - M, y);
+      x.textAlign = 'left'; x.fillText(val, M, y);
+      y += bold ? 44 : 38;
+    }
+    tot('عدد القطع', arNum(order.items_count));
+    tot('إجمالي المنتجات', money(order.subtotal));
+    if (Number(order.delivery_fee) > 0) tot('رسوم التوصيل', money(order.delivery_fee));
+    if (Number(order.discount) > 0) tot('الخصم', '- ' + money(order.discount));
+    x.strokeStyle = '#b98a46'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(M, y - 14); x.lineTo(W - M, y - 14); x.stroke();
+    y += 10;
+    if (order.quote_lines > 0) {
+      x.textAlign = 'right'; x.fillStyle = '#8a6531'; x.font = '400 20px "IBM Plex Sans Arabic", sans-serif';
+      x.fillText('في ' + arNum(order.quote_lines) + ' صنف سعره بيتأكد من المحل', W - M, y);
+      y += 34;
+    }
+    tot('الإجمالي النهائي', order.quote_lines > 0 ? 'يتأكد من المحل' : money(order.total), true);
+    tot('طريقة الدفع', order.payment_method === 'cash' ? 'كاش عند الاستلام' : (order.payment_method || 'كاش'));
+    tot('حالة الدفع', order.payment_status === 'paid' ? 'مدفوع' : 'غير مدفوع');
+
+    if (order.notes) {
+      y += 16;
+      x.textAlign = 'right'; x.fillStyle = '#7d8b83'; x.font = '400 21px "IBM Plex Sans Arabic", sans-serif';
+      x.fillText('ملاحظات العميل', W - M, y);
+      y += 30;
+      x.fillStyle = '#16241e'; x.font = '400 22px "IBM Plex Sans Arabic", sans-serif';
+      var note = String(order.notes);
+      var line = '';
+      var maxW = W - M * 2 - 10;
+      for (var i = 0; i < note.length; i++) {
+        var t2 = line + note[i];
+        if (x.measureText(t2).width > maxW) { x.fillText(line, W - M, y); y += 30; line = note[i]; }
+        else line = t2;
+      }
+      if (line) { x.fillText(line, W - M, y); y += 30; }
+    }
+
+    x.textAlign = 'center';
+    x.fillStyle = '#7d8b83'; x.font = '400 21px "IBM Plex Sans Arabic", sans-serif';
+    x.fillText(cut(SHOP.receiptNote || '', 90), W / 2, H - 96);
+    x.fillStyle = '#b98a46'; x.font = '500 20px "IBM Plex Sans Arabic", sans-serif';
+    x.fillText(cut(SHOP.street + ' · ' + SHOP.city + ' · ' + SHOP.phone, 96), W / 2, H - 60);
+    return cv;
+  }
+
+  function pdfFromCanvas(cv) {
+    var jpeg = cv.toDataURL('image/jpeg', 0.92).split(',')[1];
+    var bin = atob(jpeg);
+    var n = bin.length;
+    var img = new Uint8Array(n);
+    for (var i = 0; i < n; i++) img[i] = bin.charCodeAt(i);
+    var pageW = 595.28, pageH = 841.89;
+    var chunks = [], offsets = {}, pos = 0;
+    function push(b) {
+      var u = (typeof b === 'string') ? new TextEncoder().encode(b) : b;
+      chunks.push(u); pos += u.length;
+    }
+    push('%PDF-1.4\n');
+    offsets[1] = pos; push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offsets[2] = pos; push('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    offsets[3] = pos; push('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW + ' ' + pageH +
+      '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    offsets[4] = pos;
+    push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height +
+      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.length + ' >>\nstream\n');
+    push(img);
+    push('\nendstream\nendobj\n');
+    var content = 'q ' + pageW + ' 0 0 ' + pageH + ' 0 0 cm /Im0 Do Q';
+    offsets[5] = pos;
+    push('5 0 obj\n<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream\nendobj\n');
+    var xrefPos = pos;
+    var xref = 'xref\n0 6\n0000000000 65535 f \n';
+    for (var k = 1; k <= 5; k++) xref += ('0000000000' + offsets[k]).slice(-10) + ' 00000 n \n';
+    push(xref);
+    push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  function receiptFile(order) {
+    return loadFonts().then(function () {
+      var cv = drawReceipt(order);
+      var blob = pdfFromCanvas(cv);
+      return { blob: blob, name: 'Order-' + String(order.number).replace(/^MS-/, '') + '.pdf' };
+    });
+  }
+
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.remove(); }, 5000);
+  }
+
+  function pdfMsg(kind, text, extra) {
+    var host = $('#pdf-msg');
+    if (!host) return;
+    if (!text) { host.innerHTML = ''; return; }
+    host.innerHTML = '<div class="alert ' + (kind === 'error' ? 'error' : (kind === 'ok' ? 'ok' : 'warn')) + '">' +
+      esc(text) + (extra || '') + '</div>';
+  }
+
+  function shareText(order) {
+    var base = (SHOP.receiptNote || 'إيصال طلب من ' + SHOP.name);
+    return base + '\nرقم الطلب: ' + order.number;
+  }
+
+  function shareReceipt() {
+    var order = receiptOrder();
+    if (!order) { pdfMsg('error', 'بيانات الإيصال مش محفوظة على الجهاز. هاته من صفحة التتبع برقم الطلب والتليفون.'); return; }
+    pdfMsg('warn', 'بيتجهز الإيصال…');
+    receiptFile(order).then(function (f) {
+      var file = new File([f.blob], f.name, { type: 'application/pdf' });
+      var canShare = navigator.canShare && navigator.canShare({ files: [file] });
+      if (canShare && navigator.share) {
+        return navigator.share({ files: [file], title: 'إيصال ' + order.number, text: shareText(order) })
+          .then(function () { askSent(order); })
+          .catch(function (e) {
+            if (e && (e.name === 'AbortError' || e.name === 'NotAllowedError')) { pdfMsg('', ''); return; }
+            fallbackShare(order, f);
+          });
+      }
+      fallbackShare(order, f);
+    }).catch(function () { pdfFailed(order); });
+  }
+
+  function fallbackShare(order, f) {
+    downloadBlob(f.blob, f.name);
+    var wa = 'https://wa.me/' + (SHOP.whatsapp || '') + '?text=' +
+      encodeURIComponent(shareText(order) + '\nالإيصال: ' + f.name);
+    pdfMsg('warn', 'جهازك مش بيدعم مشاركة الملفات. الإيصال اتحمّل على جهازك (' + f.name + '). ' +
+      'افتح واتساب المحل وارفق الملف بنفسك.',
+      '<div style="margin-top:10px"><a class="btn btn-dark btn-block" href="' + wa + '" target="_blank" rel="noopener">افتح واتساب المحل</a></div>');
+  }
+
+  function askSent(order) {
+    pdfMsg('warn', 'فتحت نافذة المشاركة. لو بعتّ الإيصال فعلاً، أكد:',
+      '<div style="margin-top:10px;display:flex;gap:8px">' +
+      '<button class="btn btn-gold grow" data-action="share-confirm">أيوه، اتبعت</button>' +
+      '<button class="btn btn-ghost grow" data-action="share-dismiss">لسه</button></div>');
+  }
+
+  function pdfFailed(order) {
+    pdfMsg('error', 'الإيصال ماتولّدش. طلبك متسجل عادي برقم ' + order.number + ' ومش محتاج تبعته تاني. جرّب تحميل الإيصال تاني.',
+      '<div style="margin-top:10px"><button class="btn btn-dark btn-block" data-action="pdf-retry">جرّب تاني</button></div>');
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-action]');
+    if (!t) return;
+    var a = t.getAttribute('data-action');
+    if (a === 'pdf-download' || a === 'pdf-retry') {
+      var order = receiptOrder();
+      if (!order) { pdfMsg('error', 'بيانات الإيصال مش محفوظة على الجهاز. هاته من صفحة التتبع.'); return; }
+      pdfMsg('warn', 'بيتجهز الإيصال…');
+      receiptFile(order).then(function (f) {
+        downloadBlob(f.blob, f.name);
+        pdfMsg('ok', 'الإيصال اتحمّل: ' + f.name);
+      }).catch(function () { pdfFailed(order); });
+    } else if (a === 'pdf-share') {
+      shareReceipt();
+    } else if (a === 'share-confirm') {
+      pdfMsg('ok', 'تمام. الإيصال اتبعت منك.');
+    } else if (a === 'share-dismiss') {
+      pdfMsg('', '');
+    }
+  });
+
 })();
 
 </script>
