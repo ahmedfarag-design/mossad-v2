@@ -403,7 +403,8 @@ button{font-family:inherit}
   function topbarActions(logged) {
     var host = $('#topbar-actions');
     if (!logged) { host.innerHTML = ''; return; }
-    host.innerHTML = '<button class="tbtn" data-action="refresh" id="btn-refresh">تحديث</button>' +
+    host.innerHTML = '<button class="tbtn" data-action="settings">الإعدادات</button>' +
+      '<button class="tbtn" data-action="refresh" id="btn-refresh">تحديث</button>' +
       '<button class="tbtn" data-action="logout">خروج</button>';
   }
 
@@ -598,7 +599,22 @@ button{font-family:inherit}
         '<table class="items"><thead><tr><th>الصنف</th><th class="num">الكمية</th><th class="num">السعر</th><th class="num">الإجمالي</th></tr></thead>' +
         '<tbody>' + items + '</tbody></table>' +
         '<div class="mt">' +
-          '<div class="kv"><span>عدد القطع</span><span>' + num(o.items_count) + '</span></div>' + totalRow +
+          '<div class="kv"><span>عدد القطع</span><span>' + num(o.items_count) + '</span></div>' +
+          '<div class="kv"><span>إجمالي المنتجات</span><span>' + money(o.subtotal) + '</span></div>' +
+          '<div class="kv"><span>رسوم التوصيل</span><span>' + money(o.delivery_fee) + '</span></div>' +
+          '<div class="kv"><span>الخصم</span><span>' + money(o.discount) + '</span></div>' +
+          '<div class="kv"><span>الإجمالي النهائي</span><span><b>' + (o.quote_lines > 0 ? 'يتأكد من المحل' : money(o.total)) + '</b></span></div>' +
+          '<div class="kv"><span>الدفع</span><span>' + (o.payment_status === 'paid' ? 'مدفوع' : 'غير مدفوع') + '</span></div>' +
+        '</div>' +
+        '<div class="mt" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">' +
+          '<div class="field" style="flex:1;min-width:120px;margin:0"><label for="o-disc">خصم (جنيه)</label>' +
+            '<input id="o-disc" type="number" min="0" step="1" value="' + esc(o.discount || 0) + '"></div>' +
+          '<div class="field" style="flex:1;min-width:140px;margin:0"><label for="o-pay">حالة الدفع</label>' +
+            '<select id="o-pay" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-family:inherit;font-size:14px;background:#fff">' +
+              '<option value="unpaid"' + (o.payment_status !== 'paid' ? ' selected' : '') + '>غير مدفوع</option>' +
+              '<option value="paid"' + (o.payment_status === 'paid' ? ' selected' : '') + '>مدفوع</option>' +
+            '</select></div>' +
+          '<button class="btn btn-dark" data-action="save-extra" data-id="' + esc(o.id) + '">حفظ</button>' +
         '</div>' +
         '<div class="actions" id="status-actions">' + (btns || '<span style="font-size:12px;color:var(--ink-3)">الطلب مقفول — مفيش تغيير حالة متاح.</span>') + '</div>' +
         '<div id="status-msg"></div>' +
@@ -659,8 +675,12 @@ button{font-family:inherit}
       '<div class="meta"><b>' + esc(o.customer_name) + '</b> · ' + esc(o.phone) + (o.address ? '<br>' + esc(o.address) : '') +
       (o.wanted_day ? '<br>الميعاد: ' + esc(o.wanted_day) + (o.wanted_slot ? ' · ' + esc(o.wanted_slot) : '') : '') + '</div>' +
       '<table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<div class="tot">الإجمالي: ' + esc(total) + '</div>' +
-      '<div class="note">الحالة: ' + esc(STATUS[o.status] || o.status) + (o.notes ? ' · ملاحظات: ' + esc(o.notes) : '') +
+      '<div class="note" style="text-align:end;border-top:1px dashed #d8cdbc;padding-top:10px;margin-top:14px">' +
+        'إجمالي المنتجات: ' + esc(money(o.subtotal)) + (Number(o.delivery_fee) > 0 ? '<br>رسوم التوصيل: ' + esc(money(o.delivery_fee)) : '') +
+        (Number(o.discount) > 0 ? '<br>الخصم: ' + esc(money(o.discount)) : '') + '</div>' +
+      '<div class="tot">الإجمالي النهائي: ' + esc(total) + '</div>' +
+      '<div class="note">طريقة الدفع: كاش عند الاستلام · حالة الدفع: ' + (o.payment_status === 'paid' ? 'مدفوع' : 'غير مدفوع') +
+      '<br>الحالة: ' + esc(STATUS[o.status] || o.status) + (o.notes ? ' · ملاحظات: ' + esc(o.notes) : '') +
       '<br>الأسعار بتتأكد مع المحل قبل التنفيذ.</div>' +
       '</body></html>';
   }
@@ -722,16 +742,109 @@ button{font-family:inherit}
     else if (a === 'back') { location.hash = '#/'; }
     else if (a === 'status') { setStatus(t.getAttribute('data-id'), t.getAttribute('data-to'), t); }
     else if (a === 'print') { printInvoice(t.getAttribute('data-id')); }
+    else if (a === 'settings') { location.hash = '#/settings'; }
+    else if (a === 'save-extra') { saveExtra(t.getAttribute('data-id'), t); }
+    else if (a === 'save-settings') { saveSettings(t); }
   });
 
   window.addEventListener('hashchange', function () {
     var h = location.hash.replace(/^#/, '');
     if (h.indexOf('/o/') === 0) openOrder(decodeURIComponent(h.slice(3)));
+    else if (h === '/settings') { if (S.access) renderSettings(); else renderLogin(); }
     else if (S.access) renderApp();
   });
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && S.access && location.hash.indexOf('#/o/') !== 0) { loadStats(); loadList(); }
   });
+
+  /* ---------------- settings ---------------- */
+  var SET = null;
+  function loadSettings() {
+    return restJSON('v2_settings?select=*&id=eq.1').then(function (rows) {
+      SET = (rows && rows[0]) || null;
+      return SET;
+    }).catch(function () { return null; });
+  }
+  function renderSettings() {
+    topbarActions(true);
+    stopPoll();
+    $('#view').innerHTML = '<div class="detail"><div class="skel" style="height:300px"></div></div>';
+    loadSettings().then(function (s) {
+      if (!s) {
+        $('#view').innerHTML = '<div class="alert error" style="margin:18px"><b>الإعدادات مش بتحمّل</b>جرّب تحديث الصفحة.</div>';
+        return;
+      }
+      var f = function (id, label, val, type, hint) {
+        return '<div class="field"><label for="' + id + '">' + label + '</label>' +
+          '<input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(val == null ? '' : val) + '"' + (type === 'number' ? ' min="0" step="1"' : '') + '>' +
+          (hint ? '<div class="hint" style="font-size:11px;color:var(--ink-3);margin-top:4px">' + hint + '</div>' : '') + '</div>';
+      };
+      $('#view').innerHTML = '<div class="detail">' +
+        '<div style="display:flex;align-items:center;gap:10px;padding:14px 0 10px">' +
+          '<button class="tbtn" style="background:var(--cream-2);color:var(--ink);border-color:var(--line)" data-action="back">→ رجوع</button>' +
+          '<span style="font-family:var(--display);font-size:20px;font-weight:700">إعدادات المحل</span></div>' +
+        '<div class="panel">' +
+          f('s-name', 'اسم المحل', s.shop_name) +
+          f('s-wa', 'رقم واتساب المحل (بكود الدولة)', s.whatsapp, 'text', 'مثال: 201014438505 — من غير + أو مسافات. ده الرقم اللي بيتبعتله الإيصالات.') +
+          f('s-phone', 'رقم التليفون', s.phone) +
+          f('s-city', 'المدينة', s.city) +
+          f('s-addr', 'العنوان', s.address) +
+          f('s-logo', 'لينك الشعار (اختياري)', s.logo_url, 'text', 'لينك صورة PNG. لو فاضي، الإيصال بيطلع بالاسم بس.') +
+          f('s-fee', 'رسوم التوصيل (جنيه)', s.delivery_fee, 'number', 'بتتحسب على طلبات التوصيل بس، والاستلام من المحل بدون رسوم.') +
+          '<div class="field"><label for="s-note">نص الرسالة المصاحبة للإيصال</label>' +
+            '<textarea id="s-note">' + esc(s.receipt_note || '') + '</textarea></div>' +
+          '<div id="set-msg"></div>' +
+          '<button class="btn btn-gold btn-block" data-action="save-settings">حفظ الإعدادات</button>' +
+        '</div></div>';
+    });
+  }
+  function saveSettings(btn) {
+    var v = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    var wa = v('s-wa').replace(/\D/g, '');
+    var msg = document.getElementById('set-msg');
+    if (wa.length < 10 || wa.length > 15) {
+      msg.innerHTML = '<div class="alert error">رقم الواتساب لازم يكون بكود الدولة، أرقام بس.</div>';
+      return;
+    }
+    var fee = Number(v('s-fee') || 0);
+    if (isNaN(fee) || fee < 0) { msg.innerHTML = '<div class="alert error">رسوم التوصيل لازم تكون رقم موجب.</div>'; return; }
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بيحفظ…';
+    restJSON('v2_settings?id=eq.1', {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({
+        shop_name: v('s-name'), whatsapp: wa, phone: v('s-phone'), city: v('s-city'),
+        address: v('s-addr'), logo_url: v('s-logo') || null, receipt_note: v('s-note'),
+        delivery_fee: fee, updated_at: new Date().toISOString()
+      })
+    }).then(function () {
+      btn.disabled = false; btn.textContent = 'حفظ الإعدادات';
+      msg.innerHTML = '<div class="alert ok">اتحفظ. الموقع بيقرا الإعدادات دي فورًا.</div>';
+    }).catch(function (err) {
+      btn.disabled = false; btn.textContent = 'حفظ الإعدادات';
+      if (err && err.status === 401) return signOut();
+      msg.innerHTML = '<div class="alert error">ماتحفظش: ' + esc(String(err.message || '')) + '</div>';
+    });
+  }
+  function saveExtra(id, btn) {
+    var d = document.getElementById('o-disc');
+    var p = document.getElementById('o-pay');
+    var msg = document.getElementById('status-msg');
+    var disc = Number(d && d.value || 0);
+    if (isNaN(disc) || disc < 0) { msg.innerHTML = '<div class="alert error">الخصم لازم يكون رقم موجب.</div>'; return; }
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+    restJSON('v2_orders?id=eq.' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ discount: disc, payment_status: (p && p.value) || 'unpaid' })
+    }).then(function () {
+      openOrder(id);
+    }).catch(function (err) {
+      btn.disabled = false; btn.textContent = 'حفظ';
+      if (err && err.status === 401) return signOut();
+      msg.innerHTML = '<div class="alert error">ماتحفظش: ' + esc(String(err.message || '')) + '</div>';
+    });
+  }
 
   /* ---------------- boot ---------------- */
   loadSession();
