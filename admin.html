@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1d18">
+<meta name="robots" content="noindex">
+<title>لوحة المحل — حلواني مسعد</title>
+<style>
+/* MOSSAD v2 — shared identity: same palette, type and feel as the live app */
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(https://ahmedfarag-design.github.io/mossad/assets/Amiri-400-arabic-ETUA542I.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(https://ahmedfarag-design.github.io/mossad/assets/Amiri-700-arabic-OBKC6A47.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:300;font-display:swap;src:url(https://ahmedfarag-design.github.io/mossad/assets/IBMPlexSansArabic-300-arabic-7NSTJZYW.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url(https://ahmedfarag-design.github.io/mossad/assets/IBMPlexSansArabic-400-arabic-HDFIX7LY.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:500;font-display:swap;src:url(https://ahmedfarag-design.github.io/mossad/assets/IBMPlexSansArabic-500-arabic-AAIACC75.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url(https://ahmedfarag-design.github.io/mossad/assets/IBMPlexSansArabic-600-arabic-LS4CIPTS.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url(https://ahmedfarag-design.github.io/mossad/assets/IBMPlexSansArabic-700-arabic-HXTRD7MG.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+:root{--ink:#16241e;--ink-2:#45564d;--ink-3:#7d8b83;--cream:#faf5eb;--cream-2:#f1e8d8;--dark:#0f1d18;--gold:#b98a46;--gold-l:#e2c08a;--gold-deep:#8a6531;--line:rgba(22,36,30,.12);--red:#a6371f;--red-bg:#fbe9e4;--green:#2c6b4f;--green-bg:#e6f2ea;--display:'Amiri','Times New Roman',serif;--text:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html{background:#0b1512;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);font-family:var(--text);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font-family:inherit}
+.wrap{max-width:460px;margin:0 auto;min-height:100vh;background:var(--cream);position:relative;padding-bottom:84px}
+.ribbon{background:#0b1512;color:rgba(250,245,235,.5);font-size:10px;text-align:center;padding:7px 12px;letter-spacing:.02em}
+.ribbon b{color:rgba(226,192,138,.9);font-weight:500}
+.masthead{background:var(--dark);color:var(--cream);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:30}
+.masthead .brand{display:flex;flex-direction:column;gap:4px}
+.wordmark-ar{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.1}
+.wordmark-en{font-size:8.5px;letter-spacing:.22em;color:var(--gold-l)}
+.city{font-size:10.5px;color:var(--gold-l);border:1px solid rgba(226,192,138,.35);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.back{background:none;border:0;color:var(--gold-l);font-size:13px;padding:6px 2px;cursor:pointer}
+.hero{position:relative;height:430px;overflow:hidden;background:#16281f}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(9,17,14,.97) 0%,rgba(9,17,14,.78) 30%,rgba(9,17,14,.2) 62%,rgba(9,17,14,.5) 100%)}
+.hero .copy{position:absolute;inset-inline:22px;bottom:24px;color:var(--cream)}
+.kicker{font-size:10.5px;letter-spacing:.16em;color:var(--gold-l)}
+.hero h1{font-family:var(--display);font-weight:700;font-size:34px;line-height:1.2;margin:8px 0}
+.hero p{margin:0;font-size:13px;line-height:1.8;color:rgba(250,245,235,.8)}
+.hero-actions{display:flex;gap:10px;padding:16px 20px 0}
+.btn{min-height:50px;border:0;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;font-weight:600;text-decoration:none;padding:0 18px;cursor:pointer;transition:opacity .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn-gold{background:linear-gradient(135deg,#e0bd82 0%,#c1974f 48%,#a9793a 100%);color:#1a1208;box-shadow:0 12px 22px -14px rgba(169,121,58,.9),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-dark{background:var(--dark);color:var(--cream)}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-red{background:var(--red);color:#fff}
+.btn-block{display:flex;width:100%}
+.grow{flex:1}
+.section{padding:22px 20px 4px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.section-head h2{font-family:var(--display);font-size:22px;margin:0;font-weight:700}
+.section-head a{font-size:12px;color:var(--gold-deep);text-decoration:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 20px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid rgba(185,138,70,.45);background:transparent;color:var(--gold-deep);border-radius:999px;padding:8px 14px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--dark);border-color:var(--dark);color:var(--gold-l)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card .thumb{position:relative;aspect-ratio:1/1;background:linear-gradient(140deg,#e9dfcb,#d8cbb2);overflow:hidden}
+.card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.card .thumb .nophoto{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:28px;color:#8a7c60}
+.card .body{padding:10px 11px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+.card h3{margin:0;font-size:13.5px;font-weight:600;line-height:1.4}
+.card .note{margin:0;font-size:11px;color:var(--ink-3);line-height:1.5;min-height:16px}
+.card .unit{font-size:10.5px;color:var(--ink-3)}
+.card .price{font-size:12.5px;font-weight:600;color:var(--ink);margin-top:auto}
+.card .price small{font-weight:400;color:var(--ink-3);font-size:10.5px}
+.add{margin-top:8px;min-height:38px;border-radius:10px;border:1px solid rgba(185,138,70,.5);background:#fdf8ef;color:var(--gold-deep);font-size:12.5px;font-weight:600;cursor:pointer}
+.add.in{background:var(--dark);border-color:var(--dark);color:var(--gold-l)}
+.step{display:flex;align-items:center;justify-content:space-between;margin-top:8px;background:var(--dark);border-radius:10px;padding:3px;min-height:38px}
+.step button{width:32px;height:32px;border-radius:8px;border:0;background:rgba(226,192,138,.16);color:var(--gold-l);font-size:17px;line-height:1;cursor:pointer}
+.step span{color:var(--cream);font-size:13px;font-weight:600}
+.steps{display:grid;gap:10px;padding:0 20px}
+.steprow{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.steprow .n{width:24px;height:24px;border-radius:50%;background:var(--cream-2);color:var(--gold-deep);font-size:12px;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
+.steprow p{margin:0;font-size:12.5px;line-height:1.7;color:var(--ink-2)}
+.steprow b{color:var(--ink)}
+.foot{padding:26px 20px 30px;color:var(--ink-3);font-size:11.5px;line-height:1.9;text-align:center}
+.foot .sep{height:1px;background:var(--line);margin:0 0 16px}
+.tabbar{position:fixed;bottom:0;left:0;right:0;max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(250,245,235,.97);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:40;backdrop-filter:blur(6px)}
+.tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 2px;min-height:46px;color:var(--ink-3);text-decoration:none;font-size:10.5px}
+.tabbar a svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a[aria-current='page']{color:var(--ink)}
+.tabbar a[aria-current='page']::before{content:'';position:absolute;top:-9px;width:26px;height:2px;border-radius:2px;background:linear-gradient(90deg,#e0bd82,#a9793a)}
+.tabbar .badge{position:absolute;top:0;inset-inline-start:22px;min-width:16px;height:16px;border-radius:9px;background:var(--gold);color:#1a1208;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.cartbar{position:fixed;bottom:calc(64px + env(safe-area-inset-bottom));left:0;right:0;max-width:460px;margin:0 auto;padding:0 14px;z-index:35}
+.cartbar .inner{display:flex;align-items:center;gap:10px;background:var(--dark);border-radius:16px;padding:10px 12px;box-shadow:0 14px 30px -14px rgba(15,29,24,.7)}
+.cartbar .t{color:var(--cream);font-size:12px;line-height:1.4}
+.cartbar .t b{display:block;font-size:13px}
+.cartbar .go{margin-inline-start:auto;background:linear-gradient(135deg,#e0bd82,#a9793a);color:#1a1208;border:0;border-radius:11px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer}
+.line{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line .ph{width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--cream-2);flex:0 0 auto}
+.line .ph img{width:100%;height:100%;object-fit:cover}
+.line .info{flex:1;min-width:0}
+.line h4{margin:0 0 2px;font-size:13.5px;font-weight:600}
+.line .meta{font-size:11px;color:var(--ink-3)}
+.line .qty{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px;width:fit-content}
+.line .qty button{width:32px;height:30px;border:0;background:#fff;color:var(--ink);font-size:15px;cursor:pointer}
+.line .qty span{min-width:34px;text-align:center;font-size:13px;font-weight:600}
+.line .rm{background:none;border:0;color:var(--ink-3);font-size:11.5px;cursor:pointer;text-decoration:underline;padding:4px 0}
+.line .lt{font-size:12.5px;font-weight:600;text-align:end;white-space:nowrap}
+.summary{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
+.summary .row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--ink-2)}
+.summary .row.total{border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;font-weight:700;color:var(--ink);font-size:14.5px}
+.summary .hint{font-size:11px;color:var(--ink-3);margin-top:6px;line-height:1.7}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--ink-2);margin-bottom:6px;font-weight:500}
+.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.field input:focus,.field textarea:focus{outline:2px solid rgba(185,138,70,.45);outline-offset:1px}
+.field textarea{min-height:74px;resize:vertical}
+.field .err{color:var(--red);font-size:11.5px;margin-top:5px;display:none}
+.field.bad input,.field.bad textarea{border-color:var(--red)}
+.field.bad .err{display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--ink-2);cursor:pointer}
+.seg button.on{background:var(--dark);border-color:var(--dark);color:var(--gold-l)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 13px;font-size:12px;color:var(--ink-2);cursor:pointer;text-align:center;line-height:1.5}
+.days button.on{background:var(--dark);border-color:var(--dark);color:var(--gold-l)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slots button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 8px;font-size:12px;color:var(--ink-2);cursor:pointer}
+.slots button.on{background:var(--dark);border-color:var(--dark);color:var(--gold-l)}
+.alert{border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.8;margin:14px 0}
+.alert.error{background:var(--red-bg);color:#7d2413;border:1px solid rgba(166,55,31,.25)}
+.alert.ok{background:var(--green-bg);color:#1f5039;border:1px solid rgba(44,107,79,.25)}
+.alert.warn{background:#fdf3dd;color:#7a5a15;border:1px solid rgba(185,138,70,.35)}
+.alert b{display:block;margin-bottom:2px}
+.empty{text-align:center;padding:40px 24px;color:var(--ink-3);font-size:13px;line-height:1.9}
+.empty .big{font-family:var(--display);font-size:22px;color:var(--ink);margin-bottom:8px}
+.skel{background:linear-gradient(90deg,#efe6d5 25%,#f7f0e3 37%,#efe6d5 63%);background-size:400% 100%;animation:sh 1.3s ease infinite;border-radius:16px}
+@keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.spin{width:16px;height:16px;border:2px solid rgba(0,0,0,.2);border-top-color:#1a1208;border-radius:50%;display:inline-block;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.okmark{width:66px;height:66px;border-radius:50%;background:var(--green-bg);color:var(--green);display:grid;place-items:center;margin:0 auto 14px;font-size:30px}
+.bignum{font-family:var(--display);font-size:30px;letter-spacing:.02em;text-align:center;margin:0}
+.center{text-align:center}
+.timeline{list-style:none;margin:16px 0 0;padding:0}
+.timeline li{position:relative;padding:0 26px 18px 0;font-size:12.5px;color:var(--ink-2)}
+.timeline li::before{content:'';position:absolute;inset-inline-start:auto;right:2px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--cream-2);border:2px solid #d8cbb2}
+.timeline li:last-child::before{background:var(--gold);border-color:var(--gold)}
+.timeline li::after{content:'';position:absolute;right:6px;top:16px;bottom:0;width:2px;background:var(--line)}
+.timeline li:last-child::after{display:none}
+.timeline b{display:block;color:var(--ink);font-size:13px}
+.timeline span{font-size:11px;color:var(--ink-3)}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
+.pill.new{background:#fdf3dd;color:#7a5a15}
+.pill.accepted{background:#e8f0fb;color:#2b4d7d}
+.pill.preparing{background:#f3ecfb;color:#5b3f86}
+.pill.ready{background:#e6f2ea;color:#1f5039}
+.pill.delivered{background:#e6f2ea;color:#1f5039}
+.pill.rejected{background:var(--red-bg);color:#7d2413}
+.pill.cancelled{background:#eee;color:#555}
+.pill.quote{background:#fdf3dd;color:#7a5a15}
+.mt{margin-top:14px}
+.pad{padding:0 20px}
+.only-print{display:none}
+
+</style>
+<style>
+.admin{max-width:900px;margin:0 auto;min-height:100vh;background:var(--cream)}
+.topbar{background:var(--dark);color:var(--cream);padding:14px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.topbar .t{font-family:var(--display);font-size:19px;font-weight:700}
+.topbar .s{font-size:10px;letter-spacing:.2em;color:var(--gold-l)}
+.topbar .sp{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.tbtn{background:rgba(226,192,138,.14);border:1px solid rgba(226,192,138,.3);color:var(--gold-l);border-radius:10px;padding:8px 12px;font-size:12px;cursor:pointer}
+.tbtn:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px 18px 4px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat .k{font-size:11px;color:var(--ink-3)}
+.stat .v{font-family:var(--display);font-size:26px;font-weight:700;line-height:1.2;margin-top:2px}
+.filters{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;padding:14px 18px 6px}
+.filters input,.filters select{border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-family:inherit;font-size:13px;background:#fff;color:var(--ink);width:100%}
+.olist{padding:8px 18px 40px;display:grid;gap:9px}
+.orow{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:start;width:100%}
+.orow:hover{border-color:rgba(185,138,70,.6)}
+.orow .n{font-weight:700;font-size:13.5px;min-width:78px}
+.orow .c{flex:1;min-width:0}
+.orow .c b{font-size:13px;display:block}
+.orow .c span{font-size:11px;color:var(--ink-3)}
+.orow .m{text-align:end;font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.detail{padding:0 18px 40px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.panel h3{margin:0 0 10px;font-family:var(--display);font-size:18px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--ink-3);font-size:12px}
+.items{width:100%;border-collapse:collapse;font-size:12.5px}
+.items th{text-align:start;color:var(--ink-3);font-weight:500;font-size:11px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.items td{padding:8px 4px;border-bottom:1px dashed var(--line)}
+.items td.num{text-align:end;white-space:nowrap}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions .btn{min-height:42px;font-size:12.5px;padding:0 14px}
+.login{max-width:420px;margin:0 auto;padding:40px 22px}
+.login h1{font-family:var(--display);font-size:26px;margin:0 0 6px}
+.login p{font-size:12.5px;color:var(--ink-3);margin:0 0 22px;line-height:1.8}
+.lastupd{font-size:11px;color:var(--ink-3);padding:0 18px}
+.only-print{display:none}
+@media (max-width:620px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters input{grid-column:1/-1}
+}
+@media print{
+  body{background:#fff}
+  .topbar,.stats,.filters,.olist,.lastupd,.actions,.tbtn{display:none!important}
+  .detail{padding:0}
+  .panel{border:0;padding:0;margin:0 0 10px}
+  .only-print{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="admin" id="admin">
+  <div class="topbar">
+    <div><div class="t">لوحة المحل</div><div class="s">MOSSAD · ADMIN</div></div>
+    <div class="sp" id="topbar-actions"></div>
+  </div>
+  <div id="view"></div>
+</div>
+<script>
+/* MOSSAD v2 — shop dashboard (phase 1)
+   Real login (Supabase Auth email+password), all reads/writes go through RLS:
+   only rows visible to an admin (v2_admins) can be read or updated. */
+(function () {
+  'use strict';
+
+  var CFG = {
+    api: 'https://jmsxizoogsrskyucapyy.supabase.co',
+    anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imptc3hpem9vZ3Nyc2t5dWNhcHl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNDI0MTQsImV4cCI6MjExMzcxODQxNH0.90f8VRQCBW7qKPG-NbDUrQmvnzBhGPQuCuRTVDfyinI',
+    shop: {
+      name: 'حلواني مسعد', latin: 'MOSSAD PATISSERIE', since: 'SINCE 1979',
+      city: 'كوم حمادة',
+      street: 'شارع التحرير، بجوار التوحيد والنور القديم، أمام معرض العلا للسيارات',
+      phone: '01014438505'
+    }
+  };
+
+  var STATUS = {
+    new: 'جديد', accepted: 'اتقبل', preparing: 'قيد التحضير', ready: 'جاهز',
+    delivered: 'اتسلم', rejected: 'مرفوض', cancelled: 'ملغي'
+  };
+  var NEXT = {
+    new: [['accepted', 'قبول الطلب', 'btn-gold'], ['rejected', 'رفض', 'btn-red']],
+    accepted: [['preparing', 'قيد التحضير', 'btn-dark'], ['ready', 'جاهز للتسليم', 'btn-ghost'], ['delivered', 'اتسلم', 'btn-ghost']],
+    preparing: [['ready', 'جاهز للتسليم', 'btn-dark'], ['delivered', 'اتسلم', 'btn-ghost']],
+    ready: [['delivered', 'اتسلم', 'btn-gold']],
+    delivered: [], rejected: [], cancelled: []
+  };
+
+  var K_SESSION = 'mossad.v2.admin.session';
+  var S = { access: null, refresh: null, exp: 0, email: '' };
+
+  function $(s, el) { return (el || document).querySelector(s); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(n) { return Number(n || 0).toLocaleString('ar-EG', { maximumFractionDigits: 2 }); }
+  function money(n) { return num(n) + ' ج'; }
+  function fmtDT(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' });
+    } catch (e) { return ''; }
+  }
+  function fmtTime(iso) {
+    if (!iso) return '';
+    try { return new Date(iso).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' }); }
+    catch (e) { return ''; }
+  }
+  function tzOffsetMs(tz, d) {
+    var dtf = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    var p = {};
+    dtf.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    var h = p.hour === '24' ? 0 : Number(p.hour);
+    return Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), h, Number(p.minute), Number(p.second)) - d.getTime();
+  }
+  function startISO(kind) {
+    var now = new Date();
+    var off = tzOffsetMs('Africa/Cairo', now);
+    var local = new Date(now.getTime() + off);
+    local.setUTCHours(0, 0, 0, 0);
+    if (kind === 'week') local.setUTCDate(local.getUTCDate() - 6);
+    if (kind === 'month') local.setUTCDate(1);
+    return new Date(local.getTime() - off).toISOString();
+  }
+
+  /* ---------------- session ---------------- */
+  function loadSession() {
+    try {
+      var s = JSON.parse(localStorage.getItem(K_SESSION) || 'null');
+      if (s && s.access) { S = s; }
+    } catch (e) {}
+  }
+  function saveSession() {
+    try { localStorage.setItem(K_SESSION, JSON.stringify(S)); } catch (e) {}
+  }
+  function clearSession() {
+    S = { access: null, refresh: null, exp: 0, email: '' };
+    try { localStorage.removeItem(K_SESSION); } catch (e) {}
+  }
+  function signIn(email, password) {
+    return fetch(CFG.api + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { apikey: CFG.anon, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password })
+    }).then(function (r) {
+      return r.json().then(function (d) {
+        if (!r.ok) {
+          var m = (d && (d.error_description || d.msg || d.error)) || ('HTTP ' + r.status);
+          throw new Error(m);
+        }
+        S = {
+          access: d.access_token,
+          refresh: d.refresh_token,
+          exp: Date.now() + (d.expires_in || 3600) * 1000,
+          email: (d.user && d.user.email) || email
+        };
+        saveSession();
+        return S;
+      });
+    });
+  }
+  function refreshToken() {
+    if (!S.refresh) return Promise.reject(new Error('no_session'));
+    return fetch(CFG.api + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { apikey: CFG.anon, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: S.refresh })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('refresh_failed');
+      return r.json().then(function (d) {
+        S.access = d.access_token;
+        S.refresh = d.refresh_token || S.refresh;
+        S.exp = Date.now() + (d.expires_in || 3600) * 1000;
+        saveSession();
+        return S.access;
+      });
+    });
+  }
+  function ensureToken() {
+    if (!S.access) return Promise.reject(new Error('no_session'));
+    if (S.exp - Date.now() > 60000) return Promise.resolve(S.access);
+    return refreshToken();
+  }
+  function signOut() {
+    var tok = S.access;
+    clearSession();
+    if (tok) {
+      fetch(CFG.api + '/auth/v1/logout', { method: 'POST', headers: { apikey: CFG.anon, Authorization: 'Bearer ' + tok } }).catch(function () {});
+    }
+    renderLogin('اتسجلت خروج.');
+  }
+
+  /* ---------------- api ---------------- */
+  function api(path, opts, retried) {
+    opts = opts || {};
+    return ensureToken().then(function (tok) {
+      var headers = { apikey: CFG.anon, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' };
+      if (opts.headers) for (var k in opts.headers) headers[k] = opts.headers[k];
+      return fetch(CFG.api + path, { method: opts.method || 'GET', headers: headers, body: opts.body, cache: 'no-store' })
+        .then(function (r) {
+          if (r.status === 401 && !retried) {
+            return refreshToken().then(function () { return api(path, opts, true); });
+          }
+          return r;
+        });
+    });
+  }
+  function restJSON(path, opts) {
+    return api('/rest/v1/' + path, opts).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) {
+          var e2 = new Error((d && (d.message || d.hint || d.error)) || ('HTTP ' + r.status));
+          e2.status = r.status; e2.data = d;
+          throw e2;
+        }
+        return d;
+      });
+    });
+  }
+  function count(path) {
+    return api('/rest/v1/' + path, { headers: { Prefer: 'count=exact', Range: '0-0' } }).then(function (r) {
+      if (!r.ok) return 0;
+      var cr = r.headers.get('content-range') || '';
+      var n = parseInt(cr.split('/')[1], 10);
+      return isNaN(n) ? 0 : n;
+    });
+  }
+
+  /* ---------------- views ---------------- */
+  var FILTER = { q: '', status: '', date: 'all' };
+  var LAST_LOAD = 0;
+  var POLL = null;
+  var BUSY = false;
+
+  function topbarActions(logged) {
+    var host = $('#topbar-actions');
+    if (!logged) { host.innerHTML = ''; return; }
+    host.innerHTML = '<button class="tbtn" data-action="refresh" id="btn-refresh">تحديث</button>' +
+      '<button class="tbtn" data-action="logout">خروج</button>';
+  }
+
+  function renderLogin(msg) {
+    topbarActions(false);
+    stopPoll();
+    $('#view').innerHTML = '<div class="login">' +
+      '<h1>دخول المحل</h1>' +
+      '<p>الدخول بإيميل وكلمة سر المحل. مفيش أرقام سرية في الصفحة، والصلاحيات بتتأكد من السيرفر.</p>' +
+      (msg ? '<div class="alert ok">' + esc(msg) + '</div>' : '') +
+      '<form id="login-form" novalidate>' +
+        '<div class="field" data-f="email"><label for="l-email">الإيميل</label>' +
+          '<input id="l-email" name="email" type="email" dir="ltr" autocomplete="username" placeholder="admin@example.com"></div>' +
+        '<div class="field" data-f="pass"><label for="l-pass">كلمة السر</label>' +
+          '<input id="l-pass" name="password" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••">' +
+        '</div>' +
+        '<div id="login-error"></div>' +
+        '<button class="btn btn-gold btn-block" type="submit" id="login-btn">دخول</button>' +
+      '</form>' +
+      '<div class="mt" style="font-size:11.5px;color:var(--ink-3);line-height:1.9">مش عارف البيانات؟ كلم أحمد.</div>' +
+      '</div>';
+    var f = $('#login-form');
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = f.querySelector('[name="email"]').value.trim();
+      var pass = f.querySelector('[name="password"]').value;
+      var box = $('#login-error');
+      var btn = $('#login-btn');
+      box.innerHTML = '';
+      if (!email || !pass) { box.innerHTML = '<div class="alert error">اكتب الإيميل وكلمة السر.</div>'; return; }
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بيدخل…';
+      signIn(email, pass).then(function () {
+        renderApp();
+      }).catch(function (err) {
+        btn.disabled = false; btn.textContent = 'دخول';
+        var m = String(err && err.message || '');
+        var ar = /Invalid login credentials/i.test(m) ? 'الإيميل أو كلمة السر غلط.'
+          : /Email not confirmed/i.test(m) ? 'الحساب مش متفعل. كلم أحمد.'
+          : 'الدخول مش ناجح دلوقتي. جرّب تاني.';
+        box.innerHTML = '<div class="alert error">' + esc(ar) + '</div>';
+      });
+    });
+  }
+
+  function renderApp() {
+    topbarActions(true);
+    $('#view').innerHTML = '<div class="stats" id="stats">' + statsSkeleton() + '</div>' +
+      '<div class="filters">' +
+        '<input id="f-q" placeholder="رقم الطلب أو التليفون" value="' + esc(FILTER.q) + '">' +
+        '<select id="f-status">' + ['', 'new', 'accepted', 'preparing', 'ready', 'delivered', 'rejected', 'cancelled'].map(function (s) {
+          return '<option value="' + s + '"' + (FILTER.status === s ? ' selected' : '') + '>' + (s ? STATUS[s] : 'كل الحالات') + '</option>';
+        }).join('') + '</select>' +
+        '<select id="f-date">' + [['today', 'النهارده'], ['week', 'آخر ٧ أيام'], ['month', 'الشهر ده'], ['all', 'كل الفترات']].map(function (d) {
+          return '<option value="' + d[0] + '"' + (FILTER.date === d[0] ? ' selected' : '') + '>' + d[1] + '</option>';
+        }).join('') + '</select>' +
+      '</div>' +
+      '<div class="lastupd" id="lastupd"></div>' +
+      '<div class="olist" id="olist"><div class="skel" style="height:64px"></div><div class="skel" style="height:64px"></div><div class="skel" style="height:64px"></div></div>';
+    var q = $('#f-q');
+    var t = null;
+    q.addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { FILTER.q = q.value.trim(); loadList(); }, 350);
+    });
+    $('#f-status').addEventListener('change', function (e) { FILTER.status = e.target.value; loadList(); });
+    $('#f-date').addEventListener('change', function (e) { FILTER.date = e.target.value; loadList(); });
+    loadStats();
+    loadList();
+    startPoll();
+  }
+
+  function statsSkeleton() {
+    return ['طلبات النهارده', 'طلبات الشهر', 'مستنية قرار', 'شغال عليها'].map(function (k) {
+      return '<div class="stat"><div class="k">' + k + '</div><div class="v">—</div></div>';
+    }).join('');
+  }
+
+  function loadStats() {
+    var today = count('v2_orders?select=id&created_at=gte.' + encodeURIComponent(startISO('day')));
+    var month = count('v2_orders?select=id&created_at=gte.' + encodeURIComponent(startISO('month')));
+    var waiting = count('v2_orders?select=id&status=eq.new');
+    var active = count('v2_orders?select=id&status=in.(accepted,preparing,ready)');
+    Promise.all([today, month, waiting, active]).then(function (v) {
+      var host = $('#stats');
+      if (!host) return;
+      var keys = ['طلبات النهارده', 'طلبات الشهر', 'مستنية قرار', 'شغال عليها'];
+      host.innerHTML = v.map(function (n, i) {
+        return '<div class="stat"><div class="k">' + keys[i] + '</div><div class="v">' + num(n) + '</div></div>';
+      }).join('');
+    }).catch(function () {
+      var host = $('#stats');
+      if (host) host.innerHTML = '<div class="stat" style="grid-column:1/-1"><div class="k">الإحصائيات مش بتحمّل</div><div class="v">—</div></div>';
+    });
+  }
+
+  function listQuery() {
+    var p = ['select=*', 'order=created_at.desc', 'limit=200'];
+    if (FILTER.status) p.push('status=eq.' + FILTER.status);
+    if (FILTER.date !== 'all') p.push('created_at=gte.' + encodeURIComponent(startISO(FILTER.date)));
+    if (FILTER.q) {
+      var qq = FILTER.q.replace(/[*,()]/g, '');
+      p.push('or=(number.ilike.*' + qq + '*,phone_digits.ilike.*' + qq + '*,customer_name.ilike.*' + qq + '*)');
+    }
+    return 'v2_orders?' + p.join('&');
+  }
+
+  function loadList() {
+    var host = $('#olist');
+    if (!host) return;
+    return restJSON(listQuery()).then(function (rows) {
+      LAST_LOAD = Date.now();
+      var lu = $('#lastupd');
+      if (lu) lu.textContent = 'آخر تحديث ' + fmtTime(new Date().toISOString()) + ' · بيتحدث لوحده كل ٢٠ ثانية';
+      if (!rows || !rows.length) {
+        host.innerHTML = '<div class="empty"><div class="big">مفيش طلبات بالفلتر ده</div>جرّب فلتر تاني أو استنى طلب جديد.</div>';
+        return;
+      }
+      host.innerHTML = rows.map(function (o) {
+        var total = o.quote_lines > 0 ? 'سعر عند الطلب' : money(o.subtotal);
+        return '<button class="orow" data-action="open" data-id="' + esc(o.id) + '">' +
+          '<span class="n">' + esc(o.number) + '</span>' +
+          '<span class="c"><b>' + esc(o.customer_name) + '</b><span>' + esc(o.phone) + ' · ' + num(o.items_count) + ' قطعة</span></span>' +
+          '<span class="m"><span class="pill ' + esc(o.status) + '">' + esc(STATUS[o.status] || o.status) + '</span><br>' +
+            '<span style="font-size:10.5px">' + esc(fmtDT(o.created_at)) + '</span><br>' + esc(total) + '</span>' +
+          '</button>';
+      }).join('');
+    }).catch(function (err) {
+      if (err && err.status === 401) return signOut();
+      host.innerHTML = '<div class="alert error"><b>الطلبات مش بتحمّل</b>' + esc(String(err.message || '')) + '</div>';
+    });
+  }
+
+  function openOrder(id) {
+    $('#view').innerHTML = '<div class="detail"><div class="skel" style="height:120px;margin-bottom:12px"></div>' +
+      '<div class="skel" style="height:200px"></div></div>';
+    restJSON('v2_orders?id=eq.' + encodeURIComponent(id) + '&select=*,items:v2_order_items(*),events:v2_order_events(*)')
+      .then(function (rows) {
+        if (!rows || !rows.length) {
+          $('#view').innerHTML = '<div class="empty"><div class="big">الطلب مش موجود</div><a class="btn btn-ghost mt" href="#/">رجوع للقائمة</a></div>';
+          return;
+        }
+        var o = rows[0];
+        o.items = o.items || [];
+        o.events = (o.events || []).sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+        $('#view').innerHTML = detailHTML(o);
+        window.scrollTo(0, 0);
+      })
+      .catch(function (err) {
+        if (err && err.status === 401) return signOut();
+        $('#view').innerHTML = '<div class="alert error"><b>الطلب مش بيتحمّل</b>' + esc(String(err.message || '')) + '</div>';
+      });
+  }
+
+  function detailHTML(o) {
+    var items = o.items.map(function (it) {
+      var lt = it.line_total == null ? '<span class="pill quote">عند الطلب</span>' : money(it.line_total);
+      var up = it.unit_price == null ? '—' : money(it.unit_price);
+      return '<tr><td>' + esc(it.name_ar) + '</td><td class="num">' + num(it.qty) + ' ' + esc(it.unit_ar) + '</td>' +
+        '<td class="num">' + up + '</td><td class="num">' + lt + '</td></tr>';
+    }).join('');
+    var ev = o.events.map(function (e) {
+      return '<li><b>' + esc(STATUS[e.status] || e.status) + '</b><span>' + esc(fmtDT(e.created_at)) + '</span></li>';
+    }).join('');
+    var btns = (NEXT[o.status] || []).map(function (b) {
+      return '<button class="btn ' + b[2] + '" data-action="status" data-id="' + esc(o.id) + '" data-to="' + b[0] + '">' + esc(b[1]) + '</button>';
+    }).join('');
+    if (['new', 'accepted', 'preparing', 'ready'].indexOf(o.status) >= 0) {
+      btns += '<button class="btn btn-ghost" data-action="status" data-id="' + esc(o.id) + '" data-to="cancelled">إلغاء الطلب</button>';
+    }
+    var totalRow = o.quote_lines > 0
+      ? '<div class="kv"><span>الإجمالي</span><span>يتأكد من المحل (' + num(o.quote_lines) + ' صنف)</span></div>'
+      : '<div class="kv"><span>الإجمالي</span><span><b>' + money(o.subtotal) + '</b></span></div>';
+    return '<div class="detail">' +
+      '<div style="display:flex;align-items:center;gap:10px;padding:14px 0 10px">' +
+        '<button class="tbtn" style="background:var(--cream-2);color:var(--ink);border-color:var(--line)" data-action="back">→ رجوع</button>' +
+        '<span style="font-family:var(--display);font-size:20px;font-weight:700">' + esc(o.number) + '</span>' +
+        '<span class="pill ' + esc(o.status) + '">' + esc(STATUS[o.status] || o.status) + '</span>' +
+        '<button class="tbtn" style="margin-inline-start:auto;background:var(--dark);color:var(--gold-l);border-color:var(--dark)" data-action="print" data-id="' + esc(o.id) + '">طباعة فاتورة</button>' +
+      '</div>' +
+      '<div class="panel"><h3>العميل</h3>' +
+        '<div class="kv"><span>الاسم</span><span>' + esc(o.customer_name) + '</span></div>' +
+        '<div class="kv"><span>التليفون</span><span dir="ltr"><a href="tel:' + esc(o.phone) + '">' + esc(o.phone) + '</a></span></div>' +
+        '<div class="kv"><span>الاستلام</span><span>' + (o.mode === 'pickup' ? 'استلام من المحل' : 'توصيل') + '</span></div>' +
+        (o.address ? '<div class="kv"><span>العنوان</span><span>' + esc(o.address) + '</span></div>' : '') +
+        (o.wanted_day ? '<div class="kv"><span>اليوم المطلوب</span><span>' + esc(o.wanted_day) + '</span></div>' : '') +
+        (o.wanted_slot ? '<div class="kv"><span>الميعاد</span><span>' + esc(o.wanted_slot) + '</span></div>' : '') +
+        (o.occasion ? '<div class="kv"><span>المناسبة</span><span>' + esc(o.occasion) + '</span></div>' : '') +
+        (o.notes ? '<div class="kv"><span>ملاحظات</span><span>' + esc(o.notes) + '</span></div>' : '') +
+        '<div class="kv"><span>وقت الطلب</span><span>' + esc(fmtDT(o.created_at)) + '</span></div>' +
+      '</div>' +
+      '<div class="panel"><h3>الأصناف</h3>' +
+        '<table class="items"><thead><tr><th>الصنف</th><th class="num">الكمية</th><th class="num">السعر</th><th class="num">الإجمالي</th></tr></thead>' +
+        '<tbody>' + items + '</tbody></table>' +
+        '<div class="mt">' +
+          '<div class="kv"><span>عدد القطع</span><span>' + num(o.items_count) + '</span></div>' + totalRow +
+        '</div>' +
+        '<div class="actions" id="status-actions">' + (btns || '<span style="font-size:12px;color:var(--ink-3)">الطلب مقفول — مفيش تغيير حالة متاح.</span>') + '</div>' +
+        '<div id="status-msg"></div>' +
+      '</div>' +
+      '<div class="panel"><h3>مسار الطلب</h3><ul class="timeline">' + ev + '</ul></div>' +
+      '</div>';
+  }
+
+  function setStatus(id, to, btn) {
+    if (BUSY) return;
+    if (to === 'cancelled' && !confirm('تأكيد إلغاء الطلب؟')) return;
+    if (to === 'rejected' && !confirm('تأكيد رفض الطلب؟')) return;
+    BUSY = true;
+    var label = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>'; }
+    restJSON('v2_orders?id=eq.' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ status: to })
+    }).then(function () {
+      BUSY = false;
+      openOrder(id);
+      loadStats();
+      loadList();
+    }).catch(function (err) {
+      BUSY = false;
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+      var box = $('#status-msg');
+      if (box) {
+        var m = String(err.message || '');
+        var ar = /bad_transition/.test(m) ? 'التغيير ده مش مسموح من الحالة الحالية.' : 'الحالة ماتغيرتش. جرّب تاني.';
+        box.innerHTML = '<div class="alert error">' + esc(ar) + '</div>';
+      }
+    });
+  }
+
+  function invoiceHTML(o) {
+    var rows = o.items.map(function (it) {
+      return '<tr><td>' + esc(it.name_ar) + '</td><td>' + num(it.qty) + ' ' + esc(it.unit_ar) + '</td>' +
+        '<td>' + (it.unit_price == null ? '—' : money(it.unit_price)) + '</td>' +
+        '<td>' + (it.line_total == null ? 'عند الطلب' : money(it.line_total)) + '</td></tr>';
+    }).join('');
+    var total = o.quote_lines > 0 ? 'يتأكد من المحل' : money(o.subtotal);
+    return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة ' + esc(o.number) + '</title>' +
+      '<style>body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#16241e;padding:28px;max-width:760px;margin:0 auto}' +
+      'h1{font-size:24px;margin:0}small{color:#6b7a72;letter-spacing:.18em;font-size:10px}' +
+      '.h{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #b98a46;padding-bottom:14px;margin-bottom:18px}' +
+      '.meta{font-size:12px;color:#45564d;line-height:1.9}' +
+      'table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}' +
+      'th{text-align:start;background:#f1e8d8;padding:8px;font-weight:600;font-size:11.5px}' +
+      'td{padding:8px;border-bottom:1px solid #e6ddcc}' +
+      '.tot{margin-top:14px;text-align:end;font-size:15px;font-weight:700}' +
+      '.note{margin-top:18px;font-size:11.5px;color:#6b7a72;line-height:1.9;border-top:1px dashed #d8cdbc;padding-top:10px}' +
+      '</style></head><body>' +
+      '<div class="h"><div><h1>' + esc(CFG.shop.name) + '</h1><small>' + CFG.shop.latin + ' · ' + CFG.shop.since + '</small>' +
+      '<div class="meta">' + esc(CFG.shop.street) + '<br>' + esc(CFG.shop.city) + ' · ' + CFG.shop.phone + '</div></div>' +
+      '<div class="meta" style="text-align:end"><b style="font-size:16px">فاتورة طلب</b><br>' + esc(o.number) + '<br>' + esc(fmtDT(o.created_at)) + '</div></div>' +
+      '<div class="meta"><b>' + esc(o.customer_name) + '</b> · ' + esc(o.phone) + (o.address ? '<br>' + esc(o.address) : '') +
+      (o.wanted_day ? '<br>الميعاد: ' + esc(o.wanted_day) + (o.wanted_slot ? ' · ' + esc(o.wanted_slot) : '') : '') + '</div>' +
+      '<table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="tot">الإجمالي: ' + esc(total) + '</div>' +
+      '<div class="note">الحالة: ' + esc(STATUS[o.status] || o.status) + (o.notes ? ' · ملاحظات: ' + esc(o.notes) : '') +
+      '<br>الأسعار بتتأكد مع المحل قبل التنفيذ.</div>' +
+      '</body></html>';
+  }
+
+  function printInvoice(id) {
+    restJSON('v2_orders?id=eq.' + encodeURIComponent(id) + '&select=*,items:v2_order_items(*),events:v2_order_events(*)')
+      .then(function (rows) {
+        if (!rows || !rows.length) return;
+        var o = rows[0];
+        var f = document.createElement('iframe');
+        f.setAttribute('aria-hidden', 'true');
+        f.style.cssText = 'position:fixed;right:-9999px;bottom:0;width:0;height:0;border:0';
+        document.body.appendChild(f);
+        var doc = f.contentDocument;
+        doc.open(); doc.write(invoiceHTML(o)); doc.close();
+        setTimeout(function () {
+          try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {}
+          setTimeout(function () { f.remove(); }, 60000);
+        }, 400);
+      });
+  }
+
+  /* ---------------- polling ---------------- */
+  function startPoll() {
+    stopPoll();
+    POLL = setInterval(function () {
+      if (document.hidden) return;
+      if (location.hash.indexOf('#/o/') === 0) {
+        var id = location.hash.slice(4);
+        restJSON('v2_orders?id=eq.' + encodeURIComponent(id) + '&select=id,status,updated_at')
+          .then(function (rows) {
+            if (!rows || !rows.length) return;
+            var pill = $('.pill');
+            if (pill && STATUS[rows[0].status] && pill.textContent !== STATUS[rows[0].status]) {
+              openOrder(id);
+            }
+          }).catch(function () {});
+        return;
+      }
+      loadStats();
+      loadList();
+    }, 20000);
+  }
+  function stopPoll() { if (POLL) { clearInterval(POLL); POLL = null; } }
+
+  /* ---------------- events ---------------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-action]');
+    if (!t) return;
+    var a = t.getAttribute('data-action');
+    if (a === 'logout') { signOut(); }
+    else if (a === 'refresh') {
+      t.disabled = true; t.textContent = '…';
+      Promise.all([loadStats(), loadList()]).then(function () {
+        t.disabled = false; t.textContent = 'تحديث';
+      });
+    }
+    else if (a === 'open') { location.hash = '#/o/' + encodeURIComponent(t.getAttribute('data-id')); }
+    else if (a === 'back') { location.hash = '#/'; }
+    else if (a === 'status') { setStatus(t.getAttribute('data-id'), t.getAttribute('data-to'), t); }
+    else if (a === 'print') { printInvoice(t.getAttribute('data-id')); }
+  });
+
+  window.addEventListener('hashchange', function () {
+    var h = location.hash.replace(/^#/, '');
+    if (h.indexOf('/o/') === 0) openOrder(decodeURIComponent(h.slice(3)));
+    else if (S.access) renderApp();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && S.access && location.hash.indexOf('#/o/') !== 0) { loadStats(); loadList(); }
+  });
+
+  /* ---------------- boot ---------------- */
+  loadSession();
+  if (S.access) {
+    ensureToken().then(function () { renderApp(); }).catch(function () { clearSession(); renderLogin(); });
+  } else {
+    renderLogin();
+  }
+})();
+
+</script>
+</body>
+</html>
